@@ -13,6 +13,10 @@ interface IdPhotoConfigPanelProps {
   setRemoveBlemishes: (val: boolean) => void;
   balanceFacialFeatures: boolean;
   setBalanceFacialFeatures: (val: boolean) => void;
+  studioStyle: boolean;
+  setStudioStyle: (val: boolean) => void;
+  relightImage: boolean;
+  setRelightImage: (val: boolean) => void;
   imageSize: string;
   setImageSize: (val: string) => void;
   manualPrompt: string;
@@ -33,6 +37,8 @@ export const IdPhotoConfigPanel: React.FC<IdPhotoConfigPanelProps> = ({
   skinSmooth, setSkinSmooth,
   removeBlemishes, setRemoveBlemishes,
   balanceFacialFeatures, setBalanceFacialFeatures,
+  studioStyle, setStudioStyle,
+  relightImage, setRelightImage,
   imageSize, setImageSize,
   manualPrompt, setManualPrompt,
   useManualPrompt, setUseManualPrompt,
@@ -318,6 +324,34 @@ export const IdPhotoConfigPanel: React.FC<IdPhotoConfigPanelProps> = ({
                   className="w-5 h-5 rounded border-gray-600 text-purple-500 focus:ring-purple-500 bg-gray-800"
                 />
                 <div className="text-sm font-medium text-white">Cân Bằng Ngũ Quan</div>
+              </label>
+
+              <label className={`flex items-center gap-3 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+                <input
+                  type="checkbox"
+                  checked={studioStyle}
+                  onChange={(e) => setStudioStyle(e.target.checked)}
+                  disabled={disabled}
+                  className="w-5 h-5 rounded border-gray-600 text-purple-500 focus:ring-purple-500 bg-gray-800"
+                />
+                <div>
+                  <div className="text-sm font-medium text-white">Biến Ảnh Thành Ảnh Studio</div>
+                  <div className="text-xs text-gray-500">Professional Studio Headshot</div>
+                </div>
+              </label>
+
+              <label className={`flex items-center gap-3 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+                <input
+                  type="checkbox"
+                  checked={relightImage}
+                  onChange={(e) => setRelightImage(e.target.checked)}
+                  disabled={disabled}
+                  className="w-5 h-5 rounded border-gray-600 text-purple-500 focus:ring-purple-500 bg-gray-800"
+                />
+                <div>
+                  <div className="text-sm font-medium text-white">Đánh Sáng Lại Toàn Bộ Ảnh</div>
+                  <div className="text-xs text-gray-500">Studio Relighting</div>
+                </div>
               </label>
             </div>
           </div>

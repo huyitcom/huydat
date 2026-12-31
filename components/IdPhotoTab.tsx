@@ -160,6 +160,8 @@ export const IdPhotoTab: React.FC = () => {
   const [skinSmooth, setSkinSmooth] = useState<number>(0);
   const [removeBlemishes, setRemoveBlemishes] = useState<boolean>(false);
   const [balanceFacialFeatures, setBalanceFacialFeatures] = useState<boolean>(false);
+  const [studioStyle, setStudioStyle] = useState<boolean>(false);
+  const [relightImage, setRelightImage] = useState<boolean>(false);
   const [imageSize, setImageSize] = useState<string>('1K');
   const [manualPrompt, setManualPrompt] = useState<string>('');
   const [useManualPrompt, setUseManualPrompt] = useState<boolean>(false);
@@ -292,42 +294,42 @@ export const IdPhotoTab: React.FC = () => {
           targetRatio = 1 / 1;
           break;
         case '2x3': 
-          sizePrompt = 'Set the frame to a 2x3 aspect ratio.'; 
-          geminiAspectRatio = '3:4';
+          sizePrompt = 'Keep the framing compatible with a 2:3 portrait ratio.'; 
+          geminiAspectRatio = '2:3';
           targetRatio = 2 / 3;
           break;
         case '3x4': 
-          sizePrompt = 'Set the frame to a 3x4 aspect ratio.'; 
+          sizePrompt = 'Keep the framing compatible with a 3:4 portrait ratio.'; 
           geminiAspectRatio = '3:4';
           targetRatio = 3 / 4;
           break;
         case '4x6': 
-          sizePrompt = 'Set the frame to a 4x6 aspect ratio.'; 
-          geminiAspectRatio = '3:4';
+          sizePrompt = 'Keep the framing compatible with a 2:3 portrait ratio.'; 
+          geminiAspectRatio = '2:3';
           targetRatio = 4 / 6;
           break;
         case '3.5x4.5': 
-          sizePrompt = 'Set the frame to a 3.5x4.5 aspect ratio.'; 
+          sizePrompt = 'Keep the framing compatible with a 3.5:4.5 portrait ratio.'; 
           geminiAspectRatio = '3:4';
           targetRatio = 3.5 / 4.5;
           break;
         case '3.3x4.8': 
-          sizePrompt = 'Set the frame to a 3.3x4.8 aspect ratio.'; 
+          sizePrompt = 'Keep the framing compatible with a 3.3:4.8 portrait ratio.'; 
           geminiAspectRatio = '3:4';
           targetRatio = 3.3 / 4.8;
           break;
         case '6x9':
-          sizePrompt = 'Set the frame to a 6x9 aspect ratio.';
-          geminiAspectRatio = '3:4';
+          sizePrompt = 'Keep the framing compatible with a 2:3 portrait ratio.';
+          geminiAspectRatio = '2:3';
           targetRatio = 6 / 9;
           break;
         case '5x7':
-          sizePrompt = 'Set the frame to a 5x7 aspect ratio.';
+          sizePrompt = 'Keep the framing compatible with a 5:7 portrait ratio.';
           geminiAspectRatio = '3:4';
           targetRatio = 5 / 7;
           break;
         case 'Gốc':
-          sizePrompt = 'Keep the original aspect ratio of the image.';
+          sizePrompt = 'Keep the exact original aspect ratio and framing of the image.';
           geminiAspectRatio = undefined;
           targetRatio = 0;
           break;
@@ -335,20 +337,33 @@ export const IdPhotoTab: React.FC = () => {
 
       let retouchPrompt = '';
       if (skinSmooth > 0) {
-        retouchPrompt += ` Apply skin smoothing at ${skinSmooth}% intensity.`;
+        retouchPrompt += ` Apply subtle skin smoothing at ${skinSmooth}% intensity without changing facial structure or features.`;
       }
       if (removeBlemishes) {
-        retouchPrompt += ` Remove acne and blemishes.`;
+        retouchPrompt += ` Gently remove temporary acne and blemishes only, preserving natural skin texture and permanent marks.`;
       }
       if (balanceFacialFeatures) {
-        retouchPrompt += ` Ensure perfect facial symmetry. Align the eyes horizontally so they are on the exact same level. Straighten the nose so it is perfectly vertical and centered. Align the mouth horizontally and center it under the nose. Fix any asymmetrical facial features to make the left and right sides of the face perfectly balanced.`;
+        retouchPrompt += ` Very subtly balance facial symmetry while keeping the person's exact likeness intact.`;
       }
 
       let prompt = '';
       if (useManualPrompt && manualPrompt.trim() !== '') {
         prompt = manualPrompt;
       } else {
-        prompt = `Edit the photo into a professional headshot with a ${bgPrompt}. ${clothingPrompt} ${sizePrompt} Relight the entire image with professional studio lighting.${retouchPrompt} IMPORTANT: Keep the original body posture and posing straight, do not rotate the body. The person must remain clearly identifiable, preserving their core identity. CRITICAL FRAMING INSTRUCTION: This is an official passport/visa photo. Ensure the head and shoulders are clearly visible. Leave some space above the head and around the shoulders to allow for cropping. The face should be centered.`;
+        const hasRetouch = retouchPrompt.trim().length > 0;
+        const lightingInstruction = relightImage
+          ? 'Relight the entire image evenly with soft, balanced professional studio lighting so the face, neck, and clothing have clean, flattering studio illumination.'
+          : "Match the new clothing's lighting, shadows, and color tone to the original photo's existing lighting on the face and neck (do NOT relight the face or head).";
+
+        const studioInstruction = studioStyle
+          ? 'Edit the photo into a polished, high-definition professional studio headshot.'
+          : "Perform a strict, localized photo edit on the provided image — ONLY edit the background and clothing, keeping the person's head, face, hair, neck, and posture completely untouched and unchanged.";
+
+        const faceLockInstruction = (hasRetouch || studioStyle || relightImage)
+          ? `STRICT FACE & HEAD PRESERVATION: Keep the person's exact face, eyes, eyebrows, nose, mouth, ears, jawline, neck, hair, hairline, head shape, and expression 100% identical to the original photo. Do NOT alter facial features or identity.${hasRetouch ? ` Only apply these requested retouches:${retouchPrompt}` : ''}`
+          : `STRICT FACE & HEAD PRESERVATION: Do NOT alter, redraw, re-render, beautify, smooth, or relight the person's face, eyes, eyebrows, nose, mouth, ears, jawline, neck, skin texture, stubble, hair, hairline, head shape, or facial expression in any way. Keep every pixel of the face, hair, and head 100% identical to the original photo.`;
+
+        prompt = `${studioInstruction} Background: replace only the background with a clean, uniform ${bgPrompt} while preserving natural hair edges. Clothing: ${clothingPrompt} ${lightingInstruction} ${faceLockInstruction} ${sizePrompt} Keep the original camera distance, head proportions, and straight posture unchanged, centered for an official ID photo.`;
       }
 
       const personBase64Data = originalImage.base64.split(',')[1];
@@ -406,7 +421,7 @@ export const IdPhotoTab: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [originalImage, clothingOption, bgColor, sizeOption, skinSmooth, removeBlemishes, balanceFacialFeatures, imageSize, useManualPrompt, manualPrompt, faceZoom, verticalPan, horizontalPan, customClothingImage, customClothingDescription]);
+  }, [originalImage, clothingOption, bgColor, sizeOption, skinSmooth, removeBlemishes, balanceFacialFeatures, studioStyle, relightImage, imageSize, useManualPrompt, manualPrompt, faceZoom, verticalPan, horizontalPan, customClothingImage, customClothingDescription]);
 
   const handleUseOriginal = useCallback(async () => {
     if (!originalImage.base64) {
@@ -482,6 +497,10 @@ export const IdPhotoTab: React.FC = () => {
           setRemoveBlemishes={setRemoveBlemishes}
           balanceFacialFeatures={balanceFacialFeatures}
           setBalanceFacialFeatures={setBalanceFacialFeatures}
+          studioStyle={studioStyle}
+          setStudioStyle={setStudioStyle}
+          relightImage={relightImage}
+          setRelightImage={setRelightImage}
           imageSize={imageSize}
           setImageSize={setImageSize}
           manualPrompt={manualPrompt}
