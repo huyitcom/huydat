@@ -249,6 +249,12 @@ export const IdPhotoTab: React.FC = () => {
         case 'Sơ Mi Nữ':
           clothingPrompt = 'Replace the outfit with a white formal button-down shirt for women.';
           break;
+        case 'Sơ Mi Nam (Xanh Navy)':
+          clothingPrompt = 'Replace the outfit with a navy blue formal button-down shirt for men.';
+          break;
+        case 'Sơ Mi Nữ (Xanh Nhạt)':
+          clothingPrompt = 'Replace the outfit with a light blue formal button-down shirt for women.';
+          break;
         case 'Polo Trắng':
           clothingPrompt = 'Replace the outfit with a white polo shirt.';
           break;

@@ -244,7 +244,7 @@ export const ProfilePhotoTab: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [originalImage, prompt, preserveStructure, keepOriginalClothing]);
+  }, [originalImage, prompt, preserveStructure, keepOriginalClothing, imageSize]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

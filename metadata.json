@@ -3,5 +3,8 @@
   "description": "Thêm prompt, nâng Pro",
   "requestFramePermissions": [
     "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }

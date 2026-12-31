@@ -50,8 +50,21 @@ export const IdPhotoConfigPanel: React.FC<IdPhotoConfigPanelProps> = ({
     { id: 'dark-blue', class: 'bg-[#1e3a8a] border-[#1e40af]' },
     { id: 'light-pink', class: 'bg-[#fbcfe8] border-[#f9a8d4]' },
   ];
-  const clothingOptionsList = [
-    'Giữ Nguyên', 'Vest Nam (Đen)', 'Vest Nữ', 'Sơ Mi Nam', 'Sơ Mi Nữ', 'Polo Trắng', 'Áo Dài Trắng', 'Tùy Chỉnh'
+  const commonClothingOptions = [
+    { id: 'Giữ Nguyên', label: 'Giữ Nguyên' },
+    { id: 'Polo Trắng', label: 'Polo Trắng' },
+    { id: 'Tùy Chỉnh', label: 'Tùy Chỉnh' },
+  ];
+  const maleClothingOptions = [
+    { id: 'Sơ Mi Nam', label: 'Sơ Mi Trắng' },
+    { id: 'Sơ Mi Nam (Xanh Navy)', label: 'Sơ Mi Xanh Navy' },
+    { id: 'Vest Nam (Đen)', label: 'Vest Đen' },
+  ];
+  const femaleClothingOptions = [
+    { id: 'Sơ Mi Nữ', label: 'Sơ Mi Trắng' },
+    { id: 'Sơ Mi Nữ (Xanh Nhạt)', label: 'Sơ Mi Xanh Nhạt' },
+    { id: 'Vest Nữ', label: 'Vest Nữ' },
+    { id: 'Áo Dài Trắng', label: 'Áo Dài Trắng' },
   ];
 
   const handleCustomClothingUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,6 +78,15 @@ export const IdPhotoConfigPanel: React.FC<IdPhotoConfigPanelProps> = ({
     }
   };
 
+  const resolutionOptions = sizeOption === 'Gốc' ? ['1K', '2K', '4K'] : ['1K', '2K'];
+
+  const handleSizeSelect = (size: string) => {
+    setSizeOption(size);
+    if (size !== 'Gốc' && imageSize === '4K') {
+      setImageSize('2K');
+    }
+  };
+
   return (
     <div className="bg-[#111827] rounded-xl p-6 border border-gray-800 text-gray-300">
       {/* Kích Thước */}
@@ -73,7 +95,7 @@ export const IdPhotoConfigPanel: React.FC<IdPhotoConfigPanelProps> = ({
           {sizeOptions.map(size => (
             <button
               key={size}
-              onClick={() => setSizeOption(size)}
+              onClick={() => handleSizeSelect(size)}
               disabled={disabled}
               className={`py-2 px-4 rounded-lg text-sm border transition-colors ${
                 sizeOption === size
@@ -89,8 +111,8 @@ export const IdPhotoConfigPanel: React.FC<IdPhotoConfigPanelProps> = ({
 
       {/* Độ Phân Giải */}
       <div className="mb-6">
-        <div className="grid grid-cols-2 gap-3">
-          {['1K', '2K'].map(res => (
+        <div className={`grid gap-3 ${resolutionOptions.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          {resolutionOptions.map(res => (
             <button
               key={res}
               onClick={() => setImageSize(res)}
@@ -144,22 +166,71 @@ export const IdPhotoConfigPanel: React.FC<IdPhotoConfigPanelProps> = ({
           </div>
 
           {/* Thay Trang Phục */}
-          <div className="mb-6">
-            <div className="grid grid-cols-2 gap-3 max-h-48 overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-[#1F2937] [&::-webkit-scrollbar-track]:rounded-md [&::-webkit-scrollbar-thumb]:bg-[#4B5563] [&::-webkit-scrollbar-thumb]:rounded-md hover:[&::-webkit-scrollbar-thumb]:bg-[#6B7280]">
-              {clothingOptionsList.map(clothing => (
-                <button
-                  key={clothing}
-                  onClick={() => setClothingOption(clothing)}
-                  disabled={disabled}
-                  className={`py-2 px-4 rounded-lg text-sm border transition-colors text-left ${
-                    clothingOption === clothing
-                      ? 'bg-[#2D1B4E] border-purple-500 text-white'
-                      : 'bg-[#1F2937] border-gray-700 hover:bg-gray-800'
-                  } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-                >
-                  {clothing}
-                </button>
-              ))}
+          <div className="mb-6 space-y-4">
+            {/* Chung */}
+            <div>
+              <div className="grid grid-cols-3 gap-2">
+                {commonClothingOptions.map(clothing => (
+                  <button
+                    key={clothing.id}
+                    onClick={() => setClothingOption(clothing.id)}
+                    disabled={disabled}
+                    className={`py-2 px-2.5 rounded-lg text-xs sm:text-sm border transition-colors text-center ${
+                      clothingOption === clothing.id
+                        ? 'bg-[#2D1B4E] border-purple-500 text-white font-medium'
+                        : 'bg-[#1F2937] border-gray-700 hover:bg-gray-800'
+                    } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    {clothing.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Trang Phục Nam */}
+            <div className="p-3 rounded-lg bg-[#161F30] border border-gray-800">
+              <div className="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2.5">
+                Trang Phục Nam
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {maleClothingOptions.map(clothing => (
+                  <button
+                    key={clothing.id}
+                    onClick={() => setClothingOption(clothing.id)}
+                    disabled={disabled}
+                    className={`py-2 px-3 rounded-lg text-sm border transition-colors text-left ${
+                      clothingOption === clothing.id
+                        ? 'bg-[#2D1B4E] border-purple-500 text-white font-medium'
+                        : 'bg-[#1F2937] border-gray-700 hover:bg-gray-800'
+                    } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    {clothing.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Trang Phục Nữ */}
+            <div className="p-3 rounded-lg bg-[#161F30] border border-gray-800">
+              <div className="text-xs font-semibold uppercase tracking-wider text-pink-400 mb-2.5">
+                Trang Phục Nữ
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {femaleClothingOptions.map(clothing => (
+                  <button
+                    key={clothing.id}
+                    onClick={() => setClothingOption(clothing.id)}
+                    disabled={disabled}
+                    className={`py-2 px-3 rounded-lg text-sm border transition-colors text-left ${
+                      clothingOption === clothing.id
+                        ? 'bg-[#2D1B4E] border-purple-500 text-white font-medium'
+                        : 'bg-[#1F2937] border-gray-700 hover:bg-gray-800'
+                    } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    {clothing.label}
+                  </button>
+                ))}
+              </div>
             </div>
             {clothingOption === 'Tùy Chỉnh' && (
               <div className="mt-3 p-3 bg-[#1F2937] rounded-lg border border-gray-700">
